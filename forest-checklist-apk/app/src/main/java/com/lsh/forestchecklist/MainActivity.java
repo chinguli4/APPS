@@ -159,6 +159,16 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams savedParams = buttonParams();
         savedParams.setMargins(0, dp(18), 0, dp(5));
         root.addView(saved, savedParams);
+
+        TextView credit = new TextView(this);
+        credit.setText("제작: 동부지방산림청 산림경영과\n2026. 5. 6.");
+        credit.setTextSize(13);
+        credit.setTextColor(Color.rgb(105, 115, 105));
+        credit.setGravity(Gravity.CENTER);
+        credit.setLineSpacing(dp(2), 1.0f);
+        LinearLayout.LayoutParams creditParams = matchWrap();
+        creditParams.setMargins(0, dp(24), 0, 0);
+        root.addView(credit, creditParams);
     }
 
     private void showOperationScreen() {
