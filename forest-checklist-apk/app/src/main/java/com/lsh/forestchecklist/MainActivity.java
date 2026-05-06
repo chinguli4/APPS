@@ -138,8 +138,8 @@ public class MainActivity extends Activity {
             button.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                selectedRole = roleValue;
-                showOperationScreen();
+                    selectedRole = roleValue;
+                    showOperationScreen();
                 }
             });
             root.addView(button, buttonParams());
@@ -174,23 +174,76 @@ public class MainActivity extends Activity {
             button.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                selectedOperation = operationValue;
-                selectedStep = STEP_ALL;
-                ensureDefaultInspectionDate();
-                showChecklistScreen();
+                    selectedOperation = operationValue;
+                    selectedStep = null;
+                    showStepScreen();
                 }
             });
             root.addView(button, buttonParams());
         }
     }
 
-    private void showChecklistScreen() {
-        screen = 4;
-        LinearLayout root = createScreen(selectedOperation, selectedRole + " / " + selectedStep);
+    private void showStepScreen() {
+        screen = 3;
+        LinearLayout root = createScreen("점검 범위 선택", selectedRole + " / " + selectedOperation);
         addBackButton(root, "작업종 다시 선택", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 showOperationScreen();
+            }
+        });
+
+        for (String step : stepsForRole(selectedRole)) {
+            addStepOption(root, step);
+        }
+
+        Button all = optionButton(STEP_ALL + " (" + checklistItemCount(STEP_ALL) + "개)");
+        all.setTextSize(16);
+        all.setGravity(Gravity.CENTER);
+        all.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startChecklist(STEP_ALL);
+            }
+        });
+        LinearLayout.LayoutParams allParams = buttonParams();
+        allParams.setMargins(0, dp(18), 0, dp(5));
+        root.addView(all, allParams);
+    }
+
+    private void addStepOption(LinearLayout root, final String step) {
+        Button button = optionButton(step + " (" + checklistItemCount(step) + "개)");
+        button.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startChecklist(step);
+            }
+        });
+        root.addView(button, buttonParams());
+    }
+
+    private void startChecklist(String step) {
+        selectedStep = step;
+        ensureDefaultInspectionDate();
+        showChecklistScreen();
+    }
+
+    private int checklistItemCount(String step) {
+        int count = 0;
+        List<Group> groups = buildChecklistGroups(selectedRole, selectedOperation, step);
+        for (Group group : groups) {
+            count += group.items.length;
+        }
+        return count;
+    }
+
+    private void showChecklistScreen() {
+        screen = 4;
+        LinearLayout root = createScreen(selectedOperation, selectedRole + " / " + selectedStep);
+        addBackButton(root, "점검 범위 다시 선택", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showStepScreen();
             }
         });
         addMetadataFields(root);
@@ -2186,6 +2239,8 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (screen == 4) {
+            showStepScreen();
+        } else if (screen == 3) {
             showOperationScreen();
         } else if (screen == 2) {
             showRoleScreen();
