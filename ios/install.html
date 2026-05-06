@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f472c">
+  <title>iPhone 설치 안내</title>
+  <link rel="stylesheet" href="install.css">
+  <script src="install.js" defer></script>
+</head>
+<body>
+  <main class="install-page">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">산림 체크리스트</p>
+        <h1>iPhone 설치</h1>
+        <p class="lead">iPhone 카메라로 QR을 스캔한 뒤 Safari에서 홈 화면에 추가하세요.</p>
+      </div>
+      <a class="app-link" href="./index.html">앱 열기</a>
+    </section>
+
+    <section class="panel">
+      <h2>설치 QR</h2>
+      <div class="qr-wrap">
+        <div id="qr" class="qr"></div>
+      </div>
+      <label class="field">
+        <span>iPhone 접속 주소</span>
+        <input id="install-url" type="url" inputmode="url">
+      </label>
+      <div class="actions">
+        <button id="refresh-qr" type="button">QR 갱신</button>
+        <button id="copy-url" type="button">주소 복사</button>
+      </div>
+    </section>
+
+    <section class="panel steps">
+      <h2>iPhone에서 설치</h2>
+      <ol>
+        <li>iPhone 카메라로 위 QR을 스캔합니다.</li>
+        <li>Safari에서 페이지가 열리면 공유 버튼을 누릅니다.</li>
+        <li><strong>홈 화면에 추가</strong>를 선택합니다.</li>
+        <li>이름을 확인하고 <strong>추가</strong>를 누릅니다.</li>
+      </ol>
+    </section>
+
+    <section class="panel note">
+      <h2>주의</h2>
+      <p>PC와 iPhone이 같은 Wi-Fi에 있어야 합니다. 접속이 안 되면 Windows 방화벽 또는 PC의 IP 주소를 확인하세요.</p>
+    </section>
+  </main>
+</body>
+</html>

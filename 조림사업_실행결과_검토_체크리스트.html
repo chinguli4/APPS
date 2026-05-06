@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>조림사업 실행결과 검토 체크리스트</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+  :root {
+    --forest:#1a5c2a; --forest-mid:#2d7a3e; --forest-light:#4a9e5c;
+    --forest-pale:#e8f5eb; --forest-faint:#f4faf5;
+    --gold:#c8960a; --gold-light:#fdf3d0;
+    --red:#c0392b; --red-light:#fdecea;
+    --blue:#1a4f7a; --blue-light:#ddeaf7;
+    --orange:#b7420a; --orange-light:#fde8d8;
+    --purple:#5b2d8e; --purple-light:#ede0f7;
+    --grey:#6b7280; --grey-light:#f3f4f6;
+    --white:#fff; --border:#d1e8d4; --text:#1a2e1c;
+    --shadow:0 2px 12px rgba(26,92,42,.10); --radius:12px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Noto Sans KR',sans-serif;background:var(--forest-faint);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh;}
+
+  /* 헤더 */
+  .page-header{background:linear-gradient(135deg,#0d3318 0%,var(--forest) 55%,var(--forest-mid) 100%);padding:24px 20px 20px;position:sticky;top:0;z-index:100;box-shadow:0 2px 18px rgba(13,51,24,.38);}
+  .header-badge{display:inline-block;background:rgba(255,255,255,.18);color:rgba(255,255,255,.9);font-size:10px;font-weight:600;letter-spacing:.08em;padding:3px 10px;border-radius:20px;border:1px solid rgba(255,255,255,.3);margin-bottom:7px;}
+  .page-header h1{color:#fff;font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.3;margin-bottom:3px;}
+  .page-header p{color:rgba(255,255,255,.72);font-size:11px;margin-bottom:14px;}
+  .progress-bar-wrap{background:rgba(255,255,255,.2);border-radius:10px;height:7px;overflow:hidden;margin-bottom:5px;}
+  .progress-bar-fill{height:100%;background:linear-gradient(90deg,#a8e6b4,#fff);border-radius:10px;transition:width .4s ease;width:0%;}
+  .progress-text{color:rgba(255,255,255,.85);font-size:11px;display:flex;justify-content:space-between;}
+
+  /* 필터 카드 공통 */
+  .filter-card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);padding:14px 16px;box-shadow:var(--shadow);}
+  .filter-label{font-size:11px;font-weight:700;color:var(--forest-mid);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;}
+  .filter-btns{display:flex;gap:7px;flex-wrap:wrap;}
+
+  /* 단계 선택 */
+  .stage-card{margin:14px 16px 0;}
+  .stage-btn{flex:1;padding:9px 6px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);font-size:12px;font-weight:700;font-family:inherit;color:var(--grey);cursor:pointer;transition:all .2s;text-align:center;line-height:1.4;min-width:80px;}
+  .stage-btn.active-mid  {background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(26,79,122,.3);}
+  .stage-btn.active-final{background:var(--forest);border-color:var(--forest);color:#fff;box-shadow:0 2px 8px rgba(26,92,42,.3);}
+  .stage-btn.active-both {background:var(--purple);border-color:var(--purple);color:#fff;box-shadow:0 2px 8px rgba(91,45,142,.3);}
+
+  /* 유형 선택 */
+  .type-card{margin:10px 16px 0;}
+  .type-btn{padding:7px 13px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);font-size:12px;font-weight:600;font-family:inherit;color:var(--grey);cursor:pointer;transition:all .2s;}
+  .type-btn.active-all    {background:var(--forest);border-color:var(--forest);color:#fff;}
+  .type-btn.active-conifer{background:var(--forest-mid);border-color:var(--forest-mid);color:#fff;}
+  .type-btn.active-broad  {background:var(--orange);border-color:var(--orange);color:#fff;}
+  .type-btn.active-restore{background:var(--blue);border-color:var(--blue);color:#fff;}
+
+  /* 배지 */
+  .inline-badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;margin-left:3px;vertical-align:middle;}
+  .badge-mid    {background:var(--blue-light);color:var(--blue);}
+  .badge-final  {background:var(--forest-pale);color:var(--forest);}
+  .badge-conifer{background:var(--forest-pale);color:var(--forest);}
+  .badge-broad  {background:var(--orange-light);color:var(--orange);}
+  .badge-restore{background:var(--blue-light);color:var(--blue);}
+
+  /* 메타 */
+  .meta-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin:10px 16px 0;padding:14px 16px;border:1px solid var(--border);}
+  .meta-card h2{font-size:12px;font-weight:700;color:var(--forest);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;padding-bottom:7px;border-bottom:2px solid var(--forest-pale);}
+  .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .meta-field{display:flex;flex-direction:column;gap:3px;}
+  .meta-field.full{grid-column:1/-1;}
+  .meta-label{font-size:10px;font-weight:700;color:var(--forest-mid);text-transform:uppercase;letter-spacing:.06em;}
+  .meta-input,.meta-select{border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;color:var(--text);background:var(--forest-faint);width:100%;outline:none;transition:border-color .2s;}
+  .meta-input:focus{border-color:var(--forest-mid);background:#fff;}
+
+  /* 실측 계산기 */
+  .measure-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin:10px 16px 0;padding:14px 16px;border:1px solid var(--border);}
+  .measure-card h2{font-size:12px;font-weight:700;color:var(--forest);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;padding-bottom:7px;border-bottom:2px solid var(--forest-pale);}
+  .measure-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .measure-field{display:flex;flex-direction:column;gap:3px;}
+  .measure-field.full{grid-column:1/-1;}
+  .measure-label{font-size:10px;font-weight:600;color:var(--grey);}
+  .measure-input{border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;font-family:inherit;background:var(--forest-faint);width:100%;outline:none;transition:border-color .2s;}
+  .measure-input:focus{border-color:var(--forest-mid);background:#fff;}
+  .measure-result{background:var(--forest-faint);border:1.5px solid var(--forest-pale);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:12px;display:none;}
+  .result-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid var(--border);}
+  .result-row:last-child{border-bottom:none;padding-bottom:0;}
+  .result-lbl{color:var(--grey);font-size:11px;}
+  .result-val{font-weight:700;font-size:13px;}
+  .r-ok  {color:var(--forest);}
+  .r-warn{color:var(--gold);}
+  .r-fail{color:var(--red);}
+
+  /* 탭 */
+  .tabs-wrap{overflow-x:auto;padding:12px 16px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .tabs-wrap::-webkit-scrollbar{display:none;}
+  .tabs{display:flex;gap:6px;white-space:nowrap;}
+  .tab-btn{background:var(--white);border:1.5px solid var(--border);border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;font-family:inherit;color:var(--grey);cursor:pointer;transition:all .2s;flex-shrink:0;}
+  .tab-btn.active{background:var(--forest);border-color:var(--forest);color:#fff;box-shadow:0 2px 8px rgba(26,92,42,.3);}
+  .tab-btn .cnt{display:inline-block;background:rgba(255,255,255,.25);border-radius:10px;padding:0 5px;margin-left:3px;font-size:10px;}
+  .tab-btn:not(.active) .cnt{background:var(--forest-pale);color:var(--forest);}
+
+  /* 범례 */
+  .legend{margin:10px 16px 0;background:var(--white);border-radius:var(--radius);border:1px solid var(--border);padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px 13px;box-shadow:var(--shadow);}
+  .legend-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--grey);font-weight:500;}
+  .legend-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+
+  /* 섹션 */
+  .section{margin:12px 16px 0;display:none;}
+  .section.active{display:block;}
+  .section-header{background:linear-gradient(135deg,var(--forest) 0%,var(--forest-mid) 100%);border-radius:var(--radius) var(--radius) 0 0;padding:13px 15px;display:flex;align-items:center;gap:9px;}
+  .section-icon{width:30px;height:30px;background:rgba(255,255,255,.15);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+  .section-title{color:#fff;font-size:13px;font-weight:700;line-height:1.3;}
+  .section-subtitle{color:rgba(255,255,255,.7);font-size:10px;margin-top:1px;}
+  .section-stat{margin-left:auto;background:rgba(255,255,255,.15);border-radius:20px;padding:2px 9px;font-size:11px;color:#fff;font-weight:600;flex-shrink:0;}
+
+  /* 체크 아이템 */
+  .check-list{background:var(--white);border:1px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+  .check-item{border-bottom:1px solid var(--border);padding:13px 15px;transition:background .15s;}
+  .check-item:last-child{border-bottom:none;}
+  .check-item.checked{background:var(--forest-faint);}
+  .check-item.partial{background:var(--gold-light);}
+  .check-item.failed {background:var(--red-light);}
+  .check-item.na     {background:var(--grey-light);opacity:.7;}
+  .check-item.hidden {display:none;}
+  .check-top{display:flex;align-items:flex-start;gap:9px;margin-bottom:9px;}
+  .check-num{width:21px;height:21px;background:var(--forest-pale);color:var(--forest);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;}
+  .check-item.checked .check-num{background:var(--forest);color:#fff;}
+  .check-item.partial .check-num{background:var(--gold);color:#fff;}
+  .check-item.failed  .check-num{background:var(--red);color:#fff;}
+  .check-cat{font-size:10px;font-weight:700;color:var(--forest-mid);background:var(--forest-pale);padding:2px 8px;border-radius:4px;flex-shrink:0;margin-top:2px;}
+  .check-text{flex:1;font-size:13px;font-weight:500;color:var(--text);line-height:1.45;}
+  .check-btns{display:flex;gap:5px;}
+  .result-btn{flex:1;padding:7px 3px;border-radius:7px;border:1.5px solid;font-size:12px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .15s;text-align:center;}
+  .btn-ok  {border-color:var(--forest-light);color:var(--forest-mid);background:#fff;}
+  .btn-ok.sel  {background:var(--forest);border-color:var(--forest);color:#fff;}
+  .btn-cond{border-color:#d4920a;color:#a07208;background:#fff;}
+  .btn-cond.sel{background:var(--gold);border-color:var(--gold);color:#fff;}
+  .btn-fail{border-color:#e07070;color:var(--red);background:#fff;}
+  .btn-fail.sel{background:var(--red);border-color:var(--red);color:#fff;}
+  .btn-na  {border-color:#ccc;color:var(--grey);background:#fff;}
+  .btn-na.sel  {background:var(--grey);border-color:var(--grey);color:#fff;}
+  .check-note{margin-top:7px;display:none;}
+  .check-note.show{display:block;}
+  .note-input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;font-size:12px;font-family:inherit;color:var(--text);background:var(--forest-faint);resize:none;outline:none;min-height:50px;transition:border-color .2s;}
+  .note-input:focus{border-color:var(--forest-mid);background:#fff;}
+
+  /* 종합 */
+  .summary-card{background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow);margin:12px 16px 0;border:1px solid var(--border);overflow:hidden;}
+  .summary-header{background:linear-gradient(135deg,var(--forest) 0%,var(--forest-mid) 100%);padding:13px 15px;color:#fff;font-size:14px;font-weight:700;}
+  .summary-body{padding:14px;}
+  .summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:13px;}
+  .summary-stat{text-align:center;padding:11px 5px;border-radius:9px;border:1.5px solid;}
+  .stat-ok  {border-color:var(--forest-light);background:var(--forest-faint);}
+  .stat-cond{border-color:var(--gold);background:var(--gold-light);}
+  .stat-fail{border-color:#e07070;background:var(--red-light);}
+  .stat-na  {border-color:#ccc;background:var(--grey-light);}
+  .stat-num{font-size:21px;font-weight:700;line-height:1;margin-bottom:3px;}
+  .stat-ok .stat-num  {color:var(--forest);}
+  .stat-cond .stat-num{color:var(--gold);}
+  .stat-fail .stat-num{color:var(--red);}
+  .stat-na .stat-num  {color:var(--grey);}
+  .stat-label{font-size:10px;font-weight:600;color:var(--grey);}
+  .verdict-area{border:1.5px solid var(--border);border-radius:10px;padding:12px;background:var(--forest-faint);margin-bottom:12px;}
+  .verdict-label{font-size:11px;font-weight:700;color:var(--forest-mid);margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em;}
+  .verdict-btns{display:flex;gap:7px;}
+  .verdict-btn{flex:1;padding:9px;border-radius:8px;border:1.5px solid;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;transition:all .2s;}
+  .vbtn-pass{border-color:var(--forest-light);color:var(--forest-mid);background:#fff;}
+  .vbtn-pass.sel{background:var(--forest);border-color:var(--forest);color:#fff;}
+  .vbtn-cond{border-color:#d4920a;color:#a07208;background:#fff;}
+  .vbtn-cond.sel{background:var(--gold);border-color:var(--gold);color:#fff;}
+  .vbtn-fail{border-color:#e07070;color:var(--red);background:#fff;}
+  .vbtn-fail.sel{background:var(--red);border-color:var(--red);color:#fff;}
+  .opinion-wrap{margin-bottom:12px;}
+  .opinion-label{font-size:11px;font-weight:700;color:var(--forest-mid);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em;}
+  .opinion-input{width:100%;border:1.5px solid var(--border);border-radius:8px;padding:9px 11px;font-size:13px;font-family:inherit;color:var(--text);background:#fff;resize:none;outline:none;min-height:75px;transition:border-color .2s;}
+  .opinion-input:focus{border-color:var(--forest-mid);}
+  .action-btns{display:flex;gap:9px;margin:12px 16px 24px;}
+  .btn-reset{flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:600;font-family:inherit;color:var(--grey);cursor:pointer;transition:all .2s;}
+  .btn-reset:hover{border-color:var(--red);color:var(--red);}
+  .btn-print{flex:2;padding:12px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--forest) 0%,var(--forest-mid) 100%);font-size:13px;font-weight:700;font-family:inherit;color:#fff;cursor:pointer;box-shadow:0 3px 12px rgba(26,92,42,.35);transition:opacity .2s;}
+  .btn-print:active{opacity:.85;}
+
+  @media print{
+    .tabs-wrap,.action-btns,.stage-card,.type-card,.page-header .progress-bar-wrap,.page-header .progress-text{display:none!important;}
+    .section{display:block!important;margin:0 0 18px;}
+    .check-item.hidden{display:block!important;}
+    body{background:#fff;}
+    .page-header{position:static;}
+    .check-btns .result-btn:not(.sel){display:none;}
+  }
+  @media(max-width:360px){
+    .summary-grid{grid-template-columns:repeat(2,1fr);}
+    .page-header h1{font-size:16px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="header-badge">🌱 국유림 산림사업 현장검토 도구</div>
+  <h1>조림사업 실행결과<br>검토 체크리스트</h1>
+  <p>감리 중간점검 · 준공검사 겸용 | 현장실측 + 서류 병행</p>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+  <div class="progress-text">
+    <span id="progressLabel">0 / 0 항목 완료</span>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<!-- 단계 선택 -->
+<div class="filter-card stage-card">
+  <div class="filter-label">🔍 검토 단계 선택</div>
+  <div class="filter-btns">
+    <button class="stage-btn active-both" onclick="setStage('both',this)">📋 전체<br>(중간+준공)</button>
+    <button class="stage-btn" onclick="setStage('mid',this)">🔵 감리<br>중간점검</button>
+    <button class="stage-btn" onclick="setStage('final',this)">✅ 준공<br>검사</button>
+  </div>
+</div>
+
+<!-- 유형 선택 -->
+<div class="filter-card type-card">
+  <div class="filter-label">🌲 조림 유형 선택</div>
+  <div class="filter-btns">
+    <button class="type-btn active-all"     onclick="setType('all',this)">전체</button>
+    <button class="type-btn" onclick="setType('conifer',this)">🌲 경제림(침엽수)</button>
+    <button class="type-btn" onclick="setType('broad',this)">🍂 활엽수 조림</button>
+    <button class="type-btn" onclick="setType('restore',this)">🔥 산불·재해 복구</button>
+  </div>
+</div>
+
+<!-- 메타 정보 -->
+<div class="meta-card">
+  <h2>📋 현장 기본 정보</h2>
+  <div class="meta-grid">
+    <div class="meta-field full">
+      <span class="meta-label">사업명</span>
+      <input class="meta-input" type="text" placeholder="예) 2025년 국유림 경제림조림 사업">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">사업지</span>
+      <input class="meta-input" type="text" placeholder="도·시·군·면·리">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">설계 면적 (ha)</span>
+      <input class="meta-input" type="text" id="designAreaMeta" placeholder="설계서 면적">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">검토일자</span>
+      <input class="meta-input" type="date">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">검토자</span>
+      <input class="meta-input" type="text" placeholder="소속 / 성명">
+    </div>
+    <div class="meta-field full">
+      <span class="meta-label">시공자(산림조합·업체명)</span>
+      <input class="meta-input" type="text" placeholder="계약업체명">
+    </div>
+  </div>
+</div>
+
+<!-- 실측 자동 계산 -->
+<div class="measure-card">
+  <h2>📏 현장 실측값 입력 (자동 판정)</h2>
+  <div class="measure-grid">
+    <div class="measure-field">
+      <span class="measure-label">설계 식재 본수 (본/ha)</span>
+      <input class="measure-input" type="number" id="designCount" placeholder="예) 3000" oninput="calcResult()">
+    </div>
+    <div class="measure-field">
+      <span class="measure-label">실측 식재 본수 (본/ha)</span>
+      <input class="measure-input" type="number" id="actualCount" placeholder="현장 실측값" oninput="calcResult()">
+    </div>
+    <div class="measure-field">
+      <span class="measure-label">설계 면적 (ha)</span>
+      <input class="measure-input" type="number" id="designArea" placeholder="예) 3.5" oninput="calcResult()">
+    </div>
+    <div class="measure-field">
+      <span class="measure-label">실측 식재 면적 (ha)</span>
+      <input class="measure-input" type="number" id="actualArea" placeholder="현장 실측값" oninput="calcResult()">
+    </div>
+    <div class="measure-field">
+      <span class="measure-label">활착률 조사 (%) <span style="color:var(--grey);font-size:9px;">준공 후 1년차</span></span>
+      <input class="measure-input" type="number" id="survivalRate" placeholder="예) 85" oninput="calcResult()">
+    </div>
+    <div class="measure-field">
+      <span class="measure-label">묘목 불량·고사 본수 (본)</span>
+      <input class="measure-input" type="number" id="deadCount" placeholder="현장 확인값" oninput="calcResult()">
+    </div>
+  </div>
+  <div class="measure-result" id="measureResult">
+    <div class="result-row"><span class="result-lbl">식재 본수 오차율</span><span class="result-val" id="countDiff">-</span></div>
+    <div class="result-row"><span class="result-lbl">식재 면적 오차율</span><span class="result-val" id="areaDiff">-</span></div>
+    <div class="result-row"><span class="result-lbl">본수 판정</span><span class="result-val" id="countVerdict">-</span></div>
+    <div class="result-row"><span class="result-lbl">면적 판정</span><span class="result-val" id="areaVerdict">-</span></div>
+    <div class="result-row"><span class="result-lbl">활착률 판정</span><span class="result-val" id="survivalVerdict">-</span></div>
+  </div>
+</div>
+
+<div class="tabs-wrap"><div class="tabs" id="tabBar"></div></div>
+
+<div class="legend">
+  <span class="legend-item"><span class="legend-dot" style="background:var(--forest)"></span>○ 적합</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--gold)"></span>△ 조건부</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--red)"></span>✕ 부적합</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#aaa"></span>— 해당없음</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>중간점검</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--forest)"></span>준공검사</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--orange)"></span>활엽수</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--blue);opacity:.6"></span>복구조림</span>
+</div>
+
+<div id="sections"></div>
+
+<div class="summary-card">
+  <div class="summary-header">📊 종합 검토 결과</div>
+  <div class="summary-body">
+    <div class="summary-grid">
+      <div class="summary-stat stat-ok">  <div class="stat-num" id="cntOk">0</div>  <div class="stat-label">○ 적합</div></div>
+      <div class="summary-stat stat-cond"><div class="stat-num" id="cntCond">0</div><div class="stat-label">△ 조건부</div></div>
+      <div class="summary-stat stat-fail"><div class="stat-num" id="cntFail">0</div><div class="stat-label">✕ 부적합</div></div>
+      <div class="summary-stat stat-na">  <div class="stat-num" id="cntNa">0</div>  <div class="stat-label">— 해당없음</div></div>
+    </div>
+    <div class="verdict-area">
+      <div class="verdict-label">최종 판정</div>
+      <div class="verdict-btns">
+        <button class="verdict-btn vbtn-pass" onclick="setVerdict(this)">✅ 합격</button>
+        <button class="verdict-btn vbtn-cond" onclick="setVerdict(this)">⚠️ 조건부 합격</button>
+        <button class="verdict-btn vbtn-fail" onclick="setVerdict(this)">❌ 불합격·재시공</button>
+      </div>
+    </div>
+    <div class="opinion-wrap">
+      <div class="opinion-label">검토 의견 / 보완 지시사항</div>
+      <textarea class="opinion-input" placeholder="재식재 요구 구역, 보완 지시사항, 특이사항 등을 기재하세요."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="action-btns">
+  <button class="btn-reset" onclick="resetAll()">🔄 초기화</button>
+  <button class="btn-print" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+</div>
+
+<script>
+// stage: both=공통, mid=중간점검, final=준공
+// type:  all=공통, conifer=침엽수, broad=활엽수, restore=복구
+const DATA = [
+  {
+    icon:"📍", title:"식재 범위·경계 확인", subtitle:"현장 경계·면적·위치 설계 일치 여부",
+    items:[
+      {s:"both", t:"all",     cat:"경계", text:"사업지 경계 표시(페인트·말뚝 등) 현존 및 설계도면 일치 여부"},
+      {s:"both", t:"all",     cat:"면적", text:"실측 식재 면적과 설계 면적 오차 10% 이내 여부"},
+      {s:"both", t:"all",     cat:"면적", text:"미식재 구역(누락지) 존재 여부 확인"},
+      {s:"mid",  t:"all",     cat:"진행", text:"현재 식재 진행률이 계획 공정 대비 적정 여부"},
+      {s:"mid",  t:"all",     cat:"진행", text:"기간 내 전체 식재 완료 가능성 검토"},
+      {s:"final",t:"all",     cat:"완료", text:"설계 면적 전체 식재 완료 여부"},
+      {s:"final",t:"restore", cat:"복구", text:"피해지 전 구역 식재 완료 여부 (잔존 피해지 미처리 없는지)"},
+    ]
+  },
+  {
+    icon:"🪴", title:"묘목 규격·품질 확인", subtitle:"반입 묘목 규격·품질·수종 일치 여부",
+    items:[
+      {s:"both", t:"all",     cat:"규격", text:"반입 묘목 수종이 설계서 수종과 일치하는지 여부"},
+      {s:"both", t:"all",     cat:"규격", text:"묘목 수고·근원경이 설계 규격 이상인지 여부"},
+      {s:"both", t:"all",     cat:"규격", text:"묘령(연령)이 설계 기준 충족 여부 (예: 소나무 2-1묘)"},
+      {s:"both", t:"all",     cat:"품질", text:"묘목 검사증·품질확인서 현장 비치 여부"},
+      {s:"both", t:"all",     cat:"품질", text:"묘목 뿌리 건조·손상 여부 (가식(假植) 상태 확인)"},
+      {s:"both", t:"all",     cat:"품질", text:"병해충 감염 묘목 혼입 여부 육안 확인"},
+      {s:"both", t:"conifer", cat:"규격", text:"소나무 묘목 포트묘(용기묘) 또는 나근묘 구분 설계 일치 여부"},
+      {s:"both", t:"conifer", cat:"규격", text:"잣나무·낙엽송 묘목 규격(묘령·수고) 적정 여부"},
+      {s:"both", t:"broad",   cat:"규격", text:"활엽수 묘목 수종별 기준 묘령 충족 여부"},
+      {s:"both", t:"restore", cat:"품질", text:"내화수종(잣나무·활엽수 등) 사용 시 규격 확인"},
+      {s:"final",t:"all",     cat:"수량", text:"반입 묘목 수량이 설계 식재 본수 이상인지 확인 (잔묘 포함)"},
+    ]
+  },
+  {
+    icon:"🌱", title:"식재 작업 품질", subtitle:"식재 본수·간격·방법·깊이 적정성",
+    items:[
+      {s:"both", t:"all",     cat:"본수", text:"ha당 실측 식재 본수가 설계 기준 이상인지 여부 (오차 ±10% 이내)"},
+      {s:"both", t:"all",     cat:"간격", text:"식재 간격(m×m)이 설계 기준과 일치하는지 여부"},
+      {s:"both", t:"all",     cat:"배치", text:"등고선 방향 식재(경사지 수식(水食) 방지) 이행 여부"},
+      {s:"both", t:"all",     cat:"식혈", text:"식혈 규격(가로·세로·깊이)이 설계 기준 이상인지 여부"},
+      {s:"both", t:"all",     cat:"식재", text:"묘목 뿌리가 충분히 펴진 상태로 심겼는지 여부 (J자 식재 없는지)"},
+      {s:"both", t:"all",     cat:"식재", text:"식재 깊이 적정 여부 (근원부 지표면 기준 2~3cm 이내)"},
+      {s:"both", t:"all",     cat:"식재", text:"식재 후 답압(뿌리 주변 흙 다짐) 이행 여부"},
+      {s:"both", t:"broad",   cat:"방법", text:"활엽수 식재 후 멀칭(잡초 억제 피복) 시행 여부 (해당 시)"},
+      {s:"both", t:"restore", cat:"방법", text:"피해지 잔존 장애물(근주·암석) 회피 식재 또는 정리 여부"},
+      {s:"mid",  t:"all",     cat:"진행", text:"식재 중 묘목 임시 보관(가식) 방법 적정 여부 (건조 방지)"},
+      {s:"mid",  t:"all",     cat:"진행", text:"기상 불량(강풍·우천) 시 식재 중단 여부 확인"},
+      {s:"final",t:"all",     cat:"완료", text:"식재 완료 구역 전반의 식재 밀도 균등성 확인"},
+    ]
+  },
+  {
+    icon:"🛡️", title:"묘목 보호 조치", subtitle:"지주목·보호대·멀칭·비료 시공 여부",
+    items:[
+      {s:"both", t:"all",     cat:"지주목", text:"지주목 설치 대상(경사지·바람 피해 우려지) 시공 여부"},
+      {s:"both", t:"all",     cat:"지주목", text:"지주목 규격·결속 방법 설계 기준 일치 여부"},
+      {s:"both", t:"all",     cat:"보호대", text:"수목 보호대(설치 설계 시) 시공 여부 및 규격 적정 여부"},
+      {s:"both", t:"broad",   cat:"멀칭", text:"멀칭재(비닐·우드칩 등) 설치 범위·두께 설계 기준 충족 여부"},
+      {s:"both", t:"restore", cat:"멀칭", text:"피해지 토양 유실 방지 멀칭 또는 녹화 시공 여부"},
+      {s:"both", t:"all",     cat:"비료", text:"밑거름(완효성 비료 등) 설계 시 시공 여부 및 용량 적정 여부"},
+      {s:"final",t:"all",     cat:"완료", text:"전체 식재 구역 보호 조치 완료 여부 (누락지 없는지)"},
+    ]
+  },
+  {
+    icon:"🌿", title:"활착·생육 상태 확인", subtitle:"활착률·고사목·병해충·초기 생육",
+    items:[
+      {s:"mid",  t:"all",     cat:"활착", text:"식재 후 초기 활착 상태(줄기 탄력·잎 상태) 육안 확인"},
+      {s:"mid",  t:"all",     cat:"활착", text:"식재 직후 과도한 고사 발생 여부 확인 (10% 초과 시 원인 조사)"},
+      {s:"final",t:"all",     cat:"활착률", text:"준공 후 활착률 조사 결과 90% 이상 여부 (준공검사 기준)"},
+      {s:"final",t:"all",     cat:"활착률", text:"활착률 미달 구역(90% 미만) 재식재 계획 수립 여부"},
+      {s:"both", t:"all",     cat:"병해충", text:"식재 묘목 병해충(솔잎혹파리·잎마름병 등) 감염 여부 확인"},
+      {s:"both", t:"conifer", cat:"병해충", text:"소나무류 재선충 감염 의심 여부 확인 (시들음 증상)"},
+      {s:"both", t:"all",     cat:"잡초", text:"식재지 주변 덩굴류·잡초 경합 심화 여부 (추가 풀베기 필요성)"},
+      {s:"final",t:"restore", cat:"생육", text:"복구 식재지 초기 생육 상태 및 수관 발달 여부 확인"},
+    ]
+  },
+  {
+    icon:"🌊", title:"환경·안전 관리", subtitle:"토사유출·수계보호·산불예방·안전사고",
+    items:[
+      {s:"both", t:"all",     cat:"토사", text:"식재 작업 중 토사 유출·침식 발생 여부"},
+      {s:"both", t:"all",     cat:"토사", text:"식재지 배수로·임시 수로 설치 적정 여부"},
+      {s:"both", t:"all",     cat:"수계", text:"계곡부·수계 주변 완충지(최소 10m) 유지 여부"},
+      {s:"both", t:"restore", cat:"수계", text:"피해지 수계 복원 관련 훼손 예방 조치 여부"},
+      {s:"both", t:"all",     cat:"산불", text:"산불 위험 기간 중 작업 중단 여부 (해당 시)"},
+      {s:"mid",  t:"all",     cat:"안전", text:"작업원 안전모·안전화·장갑 착용 여부"},
+      {s:"mid",  t:"all",     cat:"안전", text:"안전관리 일지 비치 및 기록 여부"},
+      {s:"final",t:"all",     cat:"복구", text:"작업로·통행로 원상 복구 및 정리 여부"},
+    ]
+  },
+  {
+    icon:"📄", title:"준공 서류 검토", subtitle:"준공도서·실적보고·정산 자료",
+    items:[
+      {s:"final",t:"all",     cat:"준공도서", text:"준공설계서(변경내역 포함) 제출 여부"},
+      {s:"final",t:"all",     cat:"준공도서", text:"식재 전·중·후 현장 사진(구역별) 구비 여부"},
+      {s:"final",t:"all",     cat:"준공도서", text:"작업 일지(작업원 투입·기상 기록) 제출 여부"},
+      {s:"final",t:"all",     cat:"준공도서", text:"실측도(식재 면적·경계 GPS 데이터) 첨부 여부"},
+      {s:"final",t:"all",     cat:"준공도서", text:"묘목 검사증·납품 확인서 첨부 여부"},
+      {s:"final",t:"all",     cat:"정산", text:"사업비 정산서 제출 여부 및 집행 내역 적정 여부"},
+      {s:"final",t:"all",     cat:"정산", text:"묘목비 구입 영수증·거래 명세서 구비 여부"},
+      {s:"final",t:"all",     cat:"정산", text:"노무비 지급 증빙(임금대장·통장 사본) 구비 여부"},
+      {s:"mid",  t:"all",     cat:"중간서류", text:"감리 일지 작성·보관 여부"},
+      {s:"mid",  t:"all",     cat:"중간서류", text:"중간 단계별 현장 점검 사진 촬영·보관 여부"},
+      {s:"mid",  t:"all",     cat:"중간서류", text:"설계 변경 발생 시 협의·승인 이행 여부"},
+    ]
+  },
+  {
+    icon:"🔁", title:"설계 변경·이행 사항", subtitle:"설계 대비 변경·지시사항 이행 여부",
+    items:[
+      {s:"both", t:"all",     cat:"변경", text:"수종·면적·본수 변경 발생 여부 및 변경 설계 승인 여부"},
+      {s:"both", t:"all",     cat:"이행", text:"이전 점검 시 보완 지시사항 이행 여부 (재점검 시)"},
+      {s:"mid",  t:"all",     cat:"협의", text:"현장 여건 변화(지형·기상·묘목 수급) 발주기관 협의 여부"},
+      {s:"final",t:"all",     cat:"확인", text:"최종 식재 결과가 설계 목표(수종·본수·면적)와 일치 여부"},
+      {s:"final",t:"all",     cat:"확인", text:"감리자 최종 확인서 제출 여부"},
+      {s:"final",t:"restore", cat:"확인", text:"재해 복구 목표(피해지 전면 복구) 달성 여부 확인"},
+    ]
+  },
+];
+
+let state={}, currentStage='both', currentType='all';
+
+function getBadges(s, t){
+  let b='';
+  if(s==='mid')   b+='<span class="inline-badge badge-mid">중간</span>';
+  if(s==='final') b+='<span class="inline-badge badge-final">준공</span>';
+  if(t==='conifer') b+='<span class="inline-badge badge-conifer">침엽수</span>';
+  if(t==='broad')   b+='<span class="inline-badge badge-broad">활엽수</span>';
+  if(t==='restore') b+='<span class="inline-badge badge-restore">복구</span>';
+  return b;
+}
+
+function isVisible(item){
+  const stageOk = currentStage==='both' || item.s==='both' || item.s===currentStage;
+  const typeOk  = currentType==='all'   || item.t==='all'  || item.t===currentType;
+  return stageOk && typeOk;
+}
+
+function buildUI(){
+  const tabBar=document.getElementById('tabBar');
+  const sectionsEl=document.getElementById('sections');
+  let gid=0;
+  DATA.forEach((sec,si)=>{
+    const tab=document.createElement('button');
+    tab.className='tab-btn'+(si===0?' active':'');
+    tab.dataset.si=si;
+    tab.innerHTML=`${sec.icon} ${sec.title} <span class="cnt">${sec.items.length}</span>`;
+    tab.onclick=()=>switchTab(si);
+    tabBar.appendChild(tab);
+
+    const secEl=document.createElement('div');
+    secEl.className='section'+(si===0?' active':'');
+    secEl.id='sec-'+si;
+
+    const itemsHTML=sec.items.map(item=>{
+      const id=gid++;
+      state[id]=null;
+      return `<div class="check-item" id="item-${id}" data-s="${item.s}" data-t="${item.t}">
+        <div class="check-top">
+          <span class="check-num">${id+1}</span>
+          <span class="check-cat">${item.cat}</span>
+          <span class="check-text">${item.text}${getBadges(item.s,item.t)}</span>
+        </div>
+        <div class="check-btns">
+          <button class="result-btn btn-ok"   onclick="setResult(${id},'ok',this)">○ 적합</button>
+          <button class="result-btn btn-cond" onclick="setResult(${id},'cond',this)">△ 조건부</button>
+          <button class="result-btn btn-fail" onclick="setResult(${id},'fail',this)">✕ 부적합</button>
+          <button class="result-btn btn-na"   onclick="setResult(${id},'na',this)">— 해당없음</button>
+        </div>
+        <div class="check-note" id="note-${id}">
+          <textarea class="note-input" placeholder="메모 / 보완 지시사항" rows="2"></textarea>
+        </div>
+      </div>`;
+    }).join('');
+
+    secEl.innerHTML=`
+      <div class="section-header">
+        <div class="section-icon">${sec.icon}</div>
+        <div><div class="section-title">${sec.title}</div><div class="section-subtitle">${sec.subtitle}</div></div>
+        <div class="section-stat" id="stat-${si}">0/${sec.items.length}</div>
+      </div>
+      <div class="check-list">${itemsHTML}</div>`;
+    sectionsEl.appendChild(secEl);
+  });
+}
+
+function applyFilters(){
+  let gid=0;
+  DATA.forEach(sec=>{
+    sec.items.forEach(item=>{
+      const el=document.getElementById('item-'+gid);
+      if(el) el.classList.toggle('hidden', !isVisible(item));
+      gid++;
+    });
+  });
+  updateStats();
+}
+
+function switchTab(si){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',i===si));
+  document.querySelectorAll('.section').forEach((s,i)=>s.classList.toggle('active',i===si));
+  document.querySelectorAll('.tab-btn')[si].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+}
+
+function setStage(stage,btn){
+  currentStage=stage;
+  document.querySelectorAll('.stage-btn').forEach(b=>b.classList.remove('active-mid','active-final','active-both'));
+  btn.classList.add(stage==='mid'?'active-mid':stage==='final'?'active-final':'active-both');
+  applyFilters();
+}
+
+function setType(type,btn){
+  currentType=type;
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active-all','active-conifer','active-broad','active-restore'));
+  btn.classList.add('active-'+type);
+  applyFilters();
+}
+
+function setResult(gid,val,btn){
+  const prev=state[gid];
+  const item=document.getElementById('item-'+gid);
+  const hidden=item.classList.contains('hidden');
+  if(prev===val){
+    state[gid]=null;
+    btn.classList.remove('sel');
+    item.className='check-item'+(hidden?' hidden':'');
+    document.getElementById('note-'+gid).classList.remove('show');
+  } else {
+    state[gid]=val;
+    item.querySelectorAll('.result-btn').forEach(b=>b.classList.remove('sel'));
+    btn.classList.add('sel');
+    item.className='check-item'+(hidden?' hidden':'')+(val==='ok'?' checked':val==='cond'?' partial':val==='fail'?' failed':' na');
+    const note=document.getElementById('note-'+gid);
+    (val==='cond'||val==='fail')?note.classList.add('show'):note.classList.remove('show');
+  }
+  updateStats();
+}
+
+function updateStats(){
+  const visible=[...document.querySelectorAll('.check-item:not(.hidden)')].map(el=>parseInt(el.id.replace('item-','')));
+  const counts={ok:0,cond:0,fail:0,na:0};
+  visible.forEach(id=>{if(state[id])counts[state[id]]++;});
+  document.getElementById('cntOk').textContent   =counts.ok;
+  document.getElementById('cntCond').textContent =counts.cond;
+  document.getElementById('cntFail').textContent =counts.fail;
+  document.getElementById('cntNa').textContent   =counts.na;
+
+  let gid=0;
+  DATA.forEach((sec,si)=>{
+    let total=0,done=0;
+    sec.items.forEach(item=>{
+      if(isVisible(item)){total++;if(state[gid]!==null)done++;}
+      gid++;
+    });
+    document.getElementById('stat-'+si).textContent=done+'/'+total;
+  });
+
+  const total=visible.length, done=visible.filter(id=>state[id]!==null).length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressLabel').textContent=done+' / '+total+' 항목 완료';
+  document.getElementById('progressPct').textContent=pct+'%';
+}
+
+function calcResult(){
+  const dc=parseFloat(document.getElementById('designCount').value);
+  const ac=parseFloat(document.getElementById('actualCount').value);
+  const da=parseFloat(document.getElementById('designArea').value);
+  const aa=parseFloat(document.getElementById('actualArea').value);
+  const sr=parseFloat(document.getElementById('survivalRate').value);
+  const res=document.getElementById('measureResult');
+
+  if([dc,ac,da,aa,sr].every(isNaN)){res.style.display='none';return;}
+  res.style.display='block';
+
+  function setRow(id,pct,ok,warn){
+    const el=document.getElementById(id);
+    if(isNaN(pct)){el.textContent='-';el.className='result-val';return;}
+    el.textContent=Math.round(Math.abs(pct))+'%';
+    el.className='result-val '+(Math.abs(pct)<=ok?'r-ok':Math.abs(pct)<=warn?'r-warn':'r-fail');
+  }
+  function setVerdict(id,pct,ok,warn,labels){
+    const el=document.getElementById(id);
+    if(isNaN(pct)){el.textContent='-';el.className='result-val';return;}
+    const abs=Math.abs(pct);
+    if(abs<=ok){el.textContent='✅ '+labels[0];el.className='result-val r-ok';}
+    else if(abs<=warn){el.textContent='⚠️ '+labels[1];el.className='result-val r-warn';}
+    else{el.textContent='❌ '+labels[2];el.className='result-val r-fail';}
+  }
+
+  if(!isNaN(dc)&&!isNaN(ac)&&dc>0){
+    const d=(ac-dc)/dc*100;
+    setRow('countDiff',d,10,20);
+    setVerdict('countVerdict',d,10,20,['적합 (±10% 이내)','조건부 (±10~20%)','부적합 (±20% 초과)']);
+  }
+  if(!isNaN(da)&&!isNaN(aa)&&da>0){
+    const d=(aa-da)/da*100;
+    setRow('areaDiff',d,10,15);
+    setVerdict('areaVerdict',d,10,15,['적합 (±10% 이내)','조건부 (±10~15%)','부적합 (±15% 초과)']);
+  }
+  if(!isNaN(sr)){
+    const el=document.getElementById('survivalVerdict');
+    if(sr>=90){el.textContent='✅ 적합 (90% 이상)';el.className='result-val r-ok';}
+    else if(sr>=80){el.textContent='⚠️ 조건부 (80~90%) — 재식재 검토';el.className='result-val r-warn';}
+    else{el.textContent='❌ 부적합 (80% 미만) — 재식재 필요';el.className='result-val r-fail';}
+  }
+}
+
+function setVerdict(btn){
+  document.querySelectorAll('.verdict-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function resetAll(){
+  if(!confirm('모든 입력 내용을 초기화하시겠습니까?')) return;
+  Object.keys(state).forEach(k=>{state[k]=null;});
+  document.querySelectorAll('.check-item').forEach(el=>{
+    const h=el.classList.contains('hidden');
+    el.className='check-item'+(h?' hidden':'');
+  });
+  document.querySelectorAll('.result-btn').forEach(b=>b.classList.remove('sel'));
+  document.querySelectorAll('.check-note').forEach(n=>n.classList.remove('show'));
+  document.querySelectorAll('.note-input,.measure-input').forEach(t=>t.value='');
+  document.querySelectorAll('.verdict-btn').forEach(b=>b.classList.remove('sel'));
+  document.querySelector('.opinion-input').value='';
+  document.getElementById('measureResult').style.display='none';
+  updateStats();
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  buildUI(); applyFilters();
+  const d=document.querySelector('input[type="date"]');
+  if(d) d.value=new Date().toISOString().slice(0,10);
+});
+</script>
+</body>
+</html>

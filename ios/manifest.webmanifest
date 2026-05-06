@@ -1,0 +1,18 @@
+{
+  "name": "산림 체크리스트",
+  "short_name": "산림 체크",
+  "description": "숲가꾸기 품질관리 현장 점검용 체크리스트",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f8f4",
+  "theme_color": "#1f472c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

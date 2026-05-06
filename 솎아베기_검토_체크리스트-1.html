@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>솎아베기 설계도서 검토 체크리스트</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
+
+  :root {
+    --forest: #1a5c2a;
+    --forest-mid: #2d7a3e;
+    --forest-light: #4a9e5c;
+    --forest-pale: #e8f5eb;
+    --forest-faint: #f4faf5;
+    --bark: #5c3d1e;
+    --gold: #c8960a;
+    --gold-light: #fdf3d0;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --grey: #6b7280;
+    --grey-light: #f3f4f6;
+    --white: #ffffff;
+    --border: #d1e8d4;
+    --text: #1a2e1c;
+    --text-mid: #3d5c42;
+    --shadow: 0 2px 12px rgba(26,92,42,0.10);
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--forest-faint);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── 헤더 ── */
+  .page-header {
+    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 60%, var(--forest-light) 100%);
+    padding: 28px 20px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(26,92,42,0.25);
+  }
+  .header-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    color: rgba(255,255,255,0.9);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.3);
+    margin-bottom: 8px;
+  }
+  .page-header h1 {
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .page-header p {
+    color: rgba(255,255,255,0.75);
+    font-size: 11px;
+    margin-bottom: 16px;
+  }
+
+  /* 진행바 */
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    height: 7px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a8e6b4, #fff);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+  .progress-text {
+    color: rgba(255,255,255,0.85);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ── 메타 정보 ── */
+  .meta-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin: 16px 16px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+  }
+  .meta-card h2 {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--forest);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--forest-pale);
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .meta-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .meta-field.full { grid-column: 1 / -1; }
+  .meta-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--forest-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .meta-input {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--forest-faint);
+    width: 100%;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .meta-input:focus { border-color: var(--forest-mid); background: #fff; }
+
+  /* ── 탭 ── */
+  .tabs-wrap {
+    overflow-x: auto;
+    padding: 14px 16px 0;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs-wrap::-webkit-scrollbar { display: none; }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .tab-btn {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--grey);
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .tab-btn.active {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(26,92,42,0.3);
+  }
+  .tab-btn .tab-count {
+    display: inline-block;
+    background: rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 0 5px;
+    margin-left: 4px;
+    font-size: 10px;
+  }
+  .tab-btn:not(.active) .tab-count {
+    background: var(--forest-pale);
+    color: var(--forest);
+  }
+
+  /* ── 섹션 ── */
+  .section {
+    margin: 14px 16px 0;
+    display: none;
+  }
+  .section.active { display: block; }
+
+  .section-header {
+    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-icon {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .section-title { color: #fff; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .section-subtitle { color: rgba(255,255,255,0.7); font-size: 10px; margin-top: 1px; }
+  .section-stat {
+    margin-left: auto;
+    background: rgba(255,255,255,0.15);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 11px;
+    color: #fff;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  /* 체크 카드 */
+  .check-list {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .check-item {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    transition: background 0.15s;
+  }
+  .check-item:last-child { border-bottom: none; }
+  .check-item.checked { background: var(--forest-faint); }
+  .check-item.partial { background: var(--gold-light); }
+  .check-item.failed { background: var(--red-light); }
+  .check-item.na { background: var(--grey-light); opacity: 0.7; }
+
+  .check-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .check-num {
+    width: 22px; height: 22px;
+    background: var(--forest-pale);
+    color: var(--forest);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .check-item.checked .check-num { background: var(--forest); color: #fff; }
+  .check-item.partial .check-num { background: var(--gold); color: #fff; }
+  .check-item.failed .check-num { background: var(--red); color: #fff; }
+
+  .check-cat {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--forest-mid);
+    background: var(--forest-pale);
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .check-text {
+    flex: 1;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  /* 판정 버튼 */
+  .check-btns {
+    display: flex;
+    gap: 6px;
+  }
+  .result-btn {
+    flex: 1;
+    padding: 7px 4px;
+    border-radius: 8px;
+    border: 1.5px solid;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+  .btn-ok   { border-color: var(--forest-light); color: var(--forest-mid); background: #fff; }
+  .btn-ok.sel   { background: var(--forest); border-color: var(--forest); color: #fff; box-shadow: 0 2px 8px rgba(26,92,42,0.3); }
+  .btn-cond { border-color: #d4920a; color: #a07208; background: #fff; }
+  .btn-cond.sel { background: var(--gold); border-color: var(--gold); color: #fff; box-shadow: 0 2px 8px rgba(200,150,10,0.3); }
+  .btn-fail { border-color: #e07070; color: var(--red); background: #fff; }
+  .btn-fail.sel { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 2px 8px rgba(192,57,43,0.3); }
+  .btn-na   { border-color: #ccc; color: var(--grey); background: #fff; }
+  .btn-na.sel   { background: var(--grey); border-color: var(--grey); color: #fff; }
+
+  /* 메모 */
+  .check-note {
+    margin-top: 8px;
+    display: none;
+  }
+  .check-note.show { display: block; }
+  .note-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-family: inherit;
+    color: var(--text);
+    background: var(--forest-faint);
+    resize: none;
+    outline: none;
+    min-height: 56px;
+    transition: border-color 0.2s;
+  }
+  .note-input:focus { border-color: var(--forest-mid); background: #fff; }
+
+  /* ── 종합 결과 ── */
+  .summary-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin: 14px 16px 0;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .summary-header {
+    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+    padding: 14px 16px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .summary-body { padding: 16px; }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .summary-stat {
+    text-align: center;
+    padding: 12px 6px;
+    border-radius: 10px;
+    border: 1.5px solid;
+  }
+  .stat-ok  { border-color: var(--forest-light); background: var(--forest-faint); }
+  .stat-cond { border-color: var(--gold); background: var(--gold-light); }
+  .stat-fail { border-color: #e07070; background: var(--red-light); }
+  .stat-na  { border-color: #ccc; background: var(--grey-light); }
+  .stat-num { font-size: 22px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  .stat-ok .stat-num  { color: var(--forest); }
+  .stat-cond .stat-num { color: var(--gold); }
+  .stat-fail .stat-num { color: var(--red); }
+  .stat-na .stat-num  { color: var(--grey); }
+  .stat-label { font-size: 10px; font-weight: 600; color: var(--grey); }
+
+  .verdict-area {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--forest-faint);
+    margin-bottom: 14px;
+  }
+  .verdict-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--forest-mid);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .verdict-btns {
+    display: flex;
+    gap: 8px;
+  }
+  .verdict-btn {
+    flex: 1;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1.5px solid;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .vbtn-pass { border-color: var(--forest-light); color: var(--forest-mid); background: #fff; }
+  .vbtn-pass.sel { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .vbtn-cond { border-color: #d4920a; color: #a07208; background: #fff; }
+  .vbtn-cond.sel { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .vbtn-fail { border-color: #e07070; color: var(--red); background: #fff; }
+  .vbtn-fail.sel { background: var(--red); border-color: var(--red); color: #fff; }
+
+  .opinion-wrap { margin-bottom: 14px; }
+  .opinion-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--forest-mid);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .opinion-input {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--text);
+    background: #fff;
+    resize: none;
+    outline: none;
+    min-height: 80px;
+    transition: border-color 0.2s;
+  }
+  .opinion-input:focus { border-color: var(--forest-mid); }
+
+  /* 버튼들 */
+  .action-btns {
+    display: flex;
+    gap: 10px;
+    margin: 14px 16px 20px;
+  }
+  .btn-reset {
+    flex: 1;
+    padding: 13px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
+    color: var(--grey);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-reset:hover { border-color: var(--red); color: var(--red); }
+  .btn-print {
+    flex: 2;
+    padding: 13px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, var(--forest) 0%, var(--forest-mid) 100%);
+    font-size: 14px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 3px 12px rgba(26,92,42,0.35);
+    transition: opacity 0.2s;
+  }
+  .btn-print:active { opacity: 0.85; }
+
+  /* ── 범례 ── */
+  .legend {
+    margin: 0 16px 4px;
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    box-shadow: var(--shadow);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--grey);
+    font-weight: 500;
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── 인쇄 ── */
+  @media print {
+    .tabs-wrap, .action-btns, .page-header .progress-bar-wrap,
+    .page-header .progress-text { display: none !important; }
+    .section { display: block !important; margin: 0 0 20px; }
+    body { background: #fff; }
+    .page-header { position: static; }
+    .check-btns .result-btn:not(.sel) { display: none; }
+  }
+
+  /* 모바일 최적화 */
+  @media (max-width: 360px) {
+    .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    .page-header h1 { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 헤더 -->
+<div class="page-header">
+  <div class="header-badge">🌲 국유림 산림사업 검토 도구</div>
+  <h1>솎아베기 설계도서<br>검토 체크리스트</h1>
+  <p>「숲가꾸기 설계·감리 및 사업시행 지침」 기준</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-text">
+    <span id="progressLabel">0 / 67 항목 완료</span>
+    <span id="progressPct">0%</span>
+  </div>
+</div>
+
+<!-- 메타 정보 -->
+<div class="meta-card">
+  <h2>📋 기본 정보</h2>
+  <div class="meta-grid">
+    <div class="meta-field full">
+      <span class="meta-label">사업명</span>
+      <input class="meta-input" type="text" placeholder="예) 2025년 국유림 솎아베기 사업">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">사업지</span>
+      <input class="meta-input" type="text" placeholder="도·시·군·면·리">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">면적 (ha)</span>
+      <input class="meta-input" type="text" placeholder="예) 5.2 ha">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">검토일자</span>
+      <input class="meta-input" type="date">
+    </div>
+    <div class="meta-field">
+      <span class="meta-label">검토자</span>
+      <input class="meta-input" type="text" placeholder="소속 / 성명">
+    </div>
+  </div>
+</div>
+
+<!-- 탭 -->
+<div class="tabs-wrap">
+  <div class="tabs" id="tabBar"></div>
+</div>
+
+<!-- 범례 -->
+<div class="legend">
+  <span class="legend-item"><span class="legend-dot" style="background:var(--forest)"></span>○ 적합</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--gold)"></span>△ 조건부</span>
+  <span class="legend-item"><span class="legend-dot" style="background:var(--red)"></span>✕ 부적합</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#aaa"></span>— 해당없음</span>
+</div>
+
+<!-- 섹션 컨테이너 -->
+<div id="sections"></div>
+
+<!-- 종합 결과 -->
+<div class="summary-card">
+  <div class="summary-header">📊 종합 검토 결과</div>
+  <div class="summary-body">
+    <div class="summary-grid">
+      <div class="summary-stat stat-ok">
+        <div class="stat-num" id="cntOk">0</div>
+        <div class="stat-label">○ 적합</div>
+      </div>
+      <div class="summary-stat stat-cond">
+        <div class="stat-num" id="cntCond">0</div>
+        <div class="stat-label">△ 조건부</div>
+      </div>
+      <div class="summary-stat stat-fail">
+        <div class="stat-num" id="cntFail">0</div>
+        <div class="stat-label">✕ 부적합</div>
+      </div>
+      <div class="summary-stat stat-na">
+        <div class="stat-num" id="cntNa">0</div>
+        <div class="stat-label">— 해당없음</div>
+      </div>
+    </div>
+
+    <div class="verdict-area">
+      <div class="verdict-label">최종 판정</div>
+      <div class="verdict-btns">
+        <button class="verdict-btn vbtn-pass" onclick="setVerdict(this,'pass')">✅ 승인</button>
+        <button class="verdict-btn vbtn-cond" onclick="setVerdict(this,'cond')">⚠️ 조건부 승인</button>
+        <button class="verdict-btn vbtn-fail" onclick="setVerdict(this,'fail')">❌ 반려</button>
+      </div>
+    </div>
+
+    <div class="opinion-wrap">
+      <div class="opinion-label">검토 의견</div>
+      <textarea class="opinion-input" placeholder="보완 요구사항, 특이사항 등을 기재하세요."></textarea>
+    </div>
+  </div>
+</div>
+
+<div class="action-btns">
+  <button class="btn-reset" onclick="resetAll()">🔄 초기화</button>
+  <button class="btn-print" onclick="window.print()">🖨️ 인쇄 / PDF 저장</button>
+</div>
+
+<script>
+const DATA = [
+  {
+    id: 0, icon: "📄", title: "설계도서 구성·형식",
+    subtitle: "서식 완비 및 기재 사항",
+    items: [
+      ["구성", "설계설명서 포함 여부"],
+      ["구성", "사업비산출서(내역서) 포함 여부"],
+      ["구성", "수량산출서 포함 여부"],
+      ["구성", "위치도·사업지도(지형도) 포함 여부"],
+      ["구성", "필지별 사업내역서 포함 여부"],
+      ["구성", "임목재적표 또는 표준재적표 첨부 여부"],
+      ["형식", "설계자(산림기술자) 서명·날인 여부"],
+      ["형식", "설계도서 작성일자 기재 여부"],
+      ["형식", "발주기관명·사업명 정확히 기재 여부"],
+    ]
+  },
+  {
+    id: 1, icon: "🎯", title: "대상지 선정 적정성",
+    subtitle: "숲가꾸기 지침 대상 요건 충족 여부",
+    items: [
+      ["입지 요건", "솎아베기 대상 임지 해당 여부 (인공조림지 또는 천연림)"],
+      ["입지 요건", "조림 후 최초 솎아베기 시 15년 이상 경과 여부"],
+      ["입지 요건", "ha당 현존 본수가 솎아베기 실행 기준 본수 이상 여부"],
+      ["입지 요건", "수관울폐도(폐쇄도)가 과밀 상태로 솎아베기 필요성 인정 여부"],
+      ["사업 이력", "이전 솎아베기 실행 이력 확인 (중복·과다 시업 여부)"],
+      ["사업 이력", "전회 솎아베기 후 5년 이상 경과 여부 (재시업 대상인 경우)"],
+      ["제외 요건", "풀베기·어린나무가꾸기 대상지와 혼동 여부 확인 (임령 적정성)"],
+      ["제외 요건", "보호구역·완충구역 등 사업 제한지 포함 여부 확인"],
+      ["제외 요건", "경사 35° 이상 급경사지 기계작업 투입 제한 여부 검토"],
+      ["우선순위", "경제림 육성단지·산림경영계획 편입 대상지 우선 여부 검토"],
+    ]
+  },
+  {
+    id: 2, icon: "🌳", title: "사업지 현황 적정성",
+    subtitle: "임종·수종·임령·임분 현황",
+
+    items: [
+      ["임지 현황", "임종 기재(국유림·공유림·사유림) 및 적정성"],
+      ["임지 현황", "수종명 정확 기재 여부 (주요 수종 및 혼효율)"],
+      ["임지 현황", "임령(년) 기재 및 솎아베기 적기 해당 여부"],
+      ["임지 현황", "영급 기재 및 사업지침 대상 영급 해당 여부"],
+      ["임분 현황", "ha당 현존 본수 조사·기재 여부"],
+      ["임분 현황", "평균 흉고직경(DBH) 조사·기재 여부"],
+      ["임분 현황", "평균수고(m) 조사·기재 여부"],
+      ["임분 현황", "ha당 현존 재적(㎥) 기재 여부"],
+      ["지황", "경사도(완경사·경사·급경사) 기재 여부"],
+      ["지황", "표고(m) 범위 기재 여부"],
+      ["지황", "토양·입지 조건 기재 여부 (필요 시)"],
+      ["위치", "행정구역(도·시·군·면·리) 정확 기재 여부"],
+      ["위치", "지번 또는 임반·소반 번호 기재 여부"],
+      ["위치", "사업 면적(ha)과 지형도 면적 일치 여부"],
+    ]
+  },
+  {
+    id: 2, icon: "✂️", title: "솎아베기 기술 적정성",
+    subtitle: "간벌율·잔존본수·방식·재적",
+    items: [
+      ["간벌율", "간벌율(%) 기재 여부 및 지침 기준 이내 여부 (통상 20~35%)"],
+      ["간벌율", "간벌 본수 산출 근거 명확 여부 (현존본수 × 간벌율)"],
+      ["잔존본수", "ha당 잔존 목표본수 기재 여부"],
+      ["잔존본수", "수종별·임령별 표준 잔존본수 기준 충족 여부"],
+      ["간벌방식", "간벌 방식 명기 여부 (하층/상층/도태간벌 등)"],
+      ["간벌방식", "도태간벌 적용 시 우량목 선발 기준 기재 여부"],
+      ["재적", "간벌 재적 산출 방법 및 재적표 적용 적정 여부"],
+      ["재적", "수종별 흉고형수 또는 수간재적표 적용 여부"],
+      ["기능별", "산림기능(경제림·공익림·보전림) 구분 및 적정 강도 여부"],
+      ["기능별", "공익림·보호구역 해당 시 완화 간벌 적용 여부"],
+      ["특수사항", "소나무재선충 감염 위험지 주의사항 기재 여부"],
+      ["특수사항", "산지재해 위험지 인접 시 안전 이격 계획 여부"],
+    ]
+  },
+  {
+    id: 3, icon: "💰", title: "사업비 산출 적정성",
+    subtitle: "단가·노무비·산물처리·감리비",
+    items: [
+      ["단가", "단가 기준 명시 여부 (산림청 표준품셈 또는 노임단가 고시)"],
+      ["단가", "해당 연도 노임단가 적용 여부"],
+      ["노무비", "작업공종별 노무 투입량 산출 근거 기재 여부"],
+      ["노무비", "벌도·집재·조재·산물처리 각 공정 구분 여부"],
+      ["재료비", "작업 도구·소모품 재료비 산출 여부 (필요 시)"],
+      ["경비", "안전관리비·환경보전비 등 간접비 산출 여부"],
+      ["산물처리", "산물 처리 방법 기재 여부 (현장 방치·수집·판매 등)"],
+      ["산물처리", "산물 수집·판매 시 수익 계상 및 공제 여부"],
+      ["설계감리비", "설계비 및 감리비 별도 계상 여부"],
+      ["총사업비", "ha당 단가 및 총사업비 타당성 검토"],
+    ]
+  },
+  {
+    id: 4, icon: "🗺️", title: "도면 및 위치 정보",
+    subtitle: "지형도·사업 경계·반출 경로",
+    items: [
+      ["위치도", "1:25,000 또는 1:5,000 지형도 사용 여부"],
+      ["위치도", "사업지 위치 정확히 표기 여부 (색깔·음영 표시)"],
+      ["사업지도", "사업 경계 명확히 표기 여부"],
+      ["사업지도", "면적 표기 및 지형도 면적과 일치 여부"],
+      ["사업지도", "임도·작업로 위치 표기 여부 (산물 반출 경로)"],
+      ["사업지도", "수계·보호구역 등 제한구역 표기 여부"],
+    ]
+  },
+  {
+    id: 5, icon: "⚖️", title: "법령·지침 적합성",
+    subtitle: "산림자원법·숲가꾸기 지침",
+    items: [
+      ["법령", "「산림자원법」 제36조 벌채 신고 대상 해당 여부 검토"],
+      ["법령", "벌채 신고 또는 허가 여부 확인 (DBH 20cm 초과 시)"],
+      ["법령", "기준벌기령 미만 임목 포함 여부 검토 (시행규칙 별표3)"],
+      ["법령", "산지전용·보전산지 여부 및 행위 제한 검토"],
+      ["지침", "「숲가꾸기 설계·감리 및 사업시행 지침」 서식 준수 여부"],
+      ["지침", "「지속가능한 산림자원 관리지침」 대상 조건 충족 여부"],
+      ["지침", "친환경 산림자원 관리기준 적용 여부 (잔존목 보호 등)"],
+      ["보호구역", "국립공원·생태경관보전지역 등 중복 여부 확인"],
+      ["보호구역", "문화재보호구역·상수원보호구역 중복 여부 확인"],
+    ]
+  },
+  {
+    id: 6, icon: "🪪", title: "산림기술자 자격 확인",
+    subtitle: "설계자·감리자 자격 및 선임",
+    items: [
+      ["설계자", "설계자 산림기술자 자격 보유 여부 (산림기사 이상)"],
+      ["설계자", "설계자 소속 및 자격증 번호 기재 여부"],
+      ["감리자", "감리 대상 사업 해당 여부 (규모 기준 검토)"],
+      ["감리자", "감리자 선임 여부 및 자격 적정성"],
+    ]
+  },
+];
+
+// 전역 상태
+let state = {}; // { itemId: 'ok'|'cond'|'fail'|'na'|null }
+let itemGlobalIds = []; // 순서대로 전체 item id 배열
+let currentTab = 0;
+let verdict = null;
+
+function buildUI() {
+  const tabBar = document.getElementById('tabBar');
+  const sectionsEl = document.getElementById('sections');
+  let globalId = 0;
+
+  DATA.forEach((sec, si) => {
+    // 탭
+    const tab = document.createElement('button');
+    tab.className = 'tab-btn' + (si === 0 ? ' active' : '');
+    tab.dataset.si = si;
+    tab.innerHTML = `${sec.icon} ${sec.title} <span class="tab-count">${sec.items.length}</span>`;
+    tab.onclick = () => switchTab(si);
+    tabBar.appendChild(tab);
+
+    // 섹션
+    const secEl = document.createElement('div');
+    secEl.className = 'section' + (si === 0 ? ' active' : '');
+    secEl.id = 'sec-' + si;
+
+    const itemsHTML = sec.items.map(([cat, text]) => {
+      const gid = globalId++;
+      itemGlobalIds.push(gid);
+      state[gid] = null;
+      return `
+      <div class="check-item" id="item-${gid}">
+        <div class="check-top">
+          <span class="check-num">${gid + 1}</span>
+          <span class="check-cat">${cat}</span>
+          <span class="check-text">${text}</span>
+        </div>
+        <div class="check-btns">
+          <button class="result-btn btn-ok"  onclick="setResult(${gid},'ok',this)">○ 적합</button>
+          <button class="result-btn btn-cond" onclick="setResult(${gid},'cond',this)">△ 조건부</button>
+          <button class="result-btn btn-fail" onclick="setResult(${gid},'fail',this)">✕ 부적합</button>
+          <button class="result-btn btn-na"  onclick="setResult(${gid},'na',this)">— 해당없음</button>
+        </div>
+        <div class="check-note" id="note-${gid}">
+          <textarea class="note-input" placeholder="메모 (선택사항)" rows="2"></textarea>
+        </div>
+      </div>`;
+    }).join('');
+
+    secEl.innerHTML = `
+      <div class="section-header">
+        <div class="section-icon">${sec.icon}</div>
+        <div>
+          <div class="section-title">${sec.title}</div>
+          <div class="section-subtitle">${sec.subtitle}</div>
+        </div>
+        <div class="section-stat" id="stat-${si}">0/${sec.items.length}</div>
+      </div>
+      <div class="check-list">${itemsHTML}</div>`;
+
+    sectionsEl.appendChild(secEl);
+  });
+}
+
+function switchTab(si) {
+  currentTab = si;
+  document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', i === si));
+  document.querySelectorAll('.section').forEach((s, i) => s.classList.toggle('active', i === si));
+  // 탭 스크롤
+  document.querySelectorAll('.tab-btn')[si].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+}
+
+function setResult(gid, val, btn) {
+  const prev = state[gid];
+  // 같은 버튼 재클릭 → 해제
+  if (prev === val) {
+    state[gid] = null;
+    btn.classList.remove('sel');
+    document.getElementById('item-' + gid).className = 'check-item';
+    document.getElementById('note-' + gid).classList.remove('show');
+  } else {
+    state[gid] = val;
+    const item = document.getElementById('item-' + gid);
+    // 버튼 상태
+    item.querySelectorAll('.result-btn').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+    // 아이템 배경
+    item.className = 'check-item' + (val === 'ok' ? ' checked' : val === 'cond' ? ' partial' : val === 'fail' ? ' failed' : ' na');
+    // 메모 (조건부·부적합 시 노출)
+    const note = document.getElementById('note-' + gid);
+    if (val === 'cond' || val === 'fail') note.classList.add('show');
+    else note.classList.remove('show');
+  }
+  updateStats();
+}
+
+function updateStats() {
+  const counts = { ok: 0, cond: 0, fail: 0, na: 0 };
+  Object.values(state).forEach(v => { if (v) counts[v]++; });
+  document.getElementById('cntOk').textContent   = counts.ok;
+  document.getElementById('cntCond').textContent = counts.cond;
+  document.getElementById('cntFail').textContent = counts.fail;
+  document.getElementById('cntNa').textContent   = counts.na;
+
+  // 섹션별 통계
+  let globalId = 0;
+  DATA.forEach((sec, si) => {
+    let done = 0;
+    sec.items.forEach(() => { if (state[globalId++] !== null) done++; });
+    document.getElementById('stat-' + si).textContent = done + '/' + sec.items.length;
+  });
+
+  // 진행바
+  const total = Object.keys(state).length;
+  const done = Object.values(state).filter(v => v !== null).length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = done + ' / ' + total + ' 항목 완료';
+  document.getElementById('progressPct').textContent = pct + '%';
+}
+
+function setVerdict(btn, val) {
+  verdict = val;
+  document.querySelectorAll('.verdict-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+}
+
+function resetAll() {
+  if (!confirm('모든 입력 내용을 초기화하시겠습니까?')) return;
+  Object.keys(state).forEach(k => { state[k] = null; });
+  document.querySelectorAll('.check-item').forEach(el => el.className = 'check-item');
+  document.querySelectorAll('.result-btn').forEach(b => b.classList.remove('sel'));
+  document.querySelectorAll('.check-note').forEach(n => n.classList.remove('show'));
+  document.querySelectorAll('.note-input').forEach(t => t.value = '');
+  document.querySelectorAll('.verdict-btn').forEach(b => b.classList.remove('sel'));
+  document.querySelector('.opinion-input').value = '';
+  verdict = null;
+  updateStats();
+}
+
+// 오늘 날짜 기본값
+document.addEventListener('DOMContentLoaded', () => {
+  buildUI();
+  updateStats();
+  const dateInput = document.querySelector('input[type="date"]');
+  if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+});
+</script>
+</body>
+</html>
