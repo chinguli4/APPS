@@ -10,6 +10,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.pdf.PdfDocument;
 import android.net.Uri;
 import android.os.Bundle;
@@ -146,6 +147,7 @@ public class MainActivity extends Activity {
         }
 
         Button saved = optionButton("저장 목록");
+        styleButtonInfo(saved);
         saved.setGravity(Gravity.CENTER);
         saved.setTextSize(16);
         saved.setOnClickListener(new View.OnClickListener() {
@@ -198,6 +200,7 @@ public class MainActivity extends Activity {
         }
 
         Button all = optionButton(STEP_ALL + " (" + checklistItemCount(STEP_ALL) + "개)");
+        styleButtonAttention(all);
         all.setTextSize(16);
         all.setGravity(Gravity.CENTER);
         all.setOnClickListener(new View.OnClickListener() {
@@ -342,16 +345,70 @@ public class MainActivity extends Activity {
         button.setText(text);
         button.setTextSize(17);
         button.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        button.setTextColor(Color.rgb(30, 58, 43));
         button.setPadding(dp(14), dp(12), dp(14), dp(12));
+        styleButtonDefault(button);
         return button;
     }
 
     private void addBackButton(LinearLayout root, String label, View.OnClickListener listener) {
         Button button = optionButton(label);
+        styleButtonSecondary(button);
         button.setTextSize(14);
         button.setOnClickListener(listener);
         root.addView(button, buttonParams());
+    }
+
+    private void styleButtonDefault(Button button) {
+        styleButton(button,
+                Color.rgb(235, 245, 237),
+                Color.rgb(24, 65, 39),
+                Color.rgb(130, 166, 136));
+    }
+
+    private void styleButtonPrimary(Button button) {
+        styleButton(button,
+                Color.rgb(31, 94, 59),
+                Color.WHITE,
+                Color.rgb(31, 94, 59));
+        button.setTypeface(Typeface.DEFAULT_BOLD);
+    }
+
+    private void styleButtonSecondary(Button button) {
+        styleButton(button,
+                Color.rgb(242, 245, 248),
+                Color.rgb(45, 56, 66),
+                Color.rgb(172, 184, 194));
+    }
+
+    private void styleButtonInfo(Button button) {
+        styleButton(button,
+                Color.rgb(229, 241, 250),
+                Color.rgb(24, 68, 106),
+                Color.rgb(103, 153, 194));
+    }
+
+    private void styleButtonAttention(Button button) {
+        styleButton(button,
+                Color.rgb(255, 246, 219),
+                Color.rgb(92, 63, 8),
+                Color.rgb(197, 148, 44));
+    }
+
+    private void styleButtonDanger(Button button) {
+        styleButton(button,
+                Color.rgb(253, 235, 234),
+                Color.rgb(128, 35, 31),
+                Color.rgb(212, 105, 99));
+    }
+
+    private void styleButton(Button button, int backgroundColor, int textColor, int strokeColor) {
+        GradientDrawable background = new GradientDrawable();
+        background.setShape(GradientDrawable.RECTANGLE);
+        background.setColor(backgroundColor);
+        background.setCornerRadius(dp(8));
+        background.setStroke(dp(1), strokeColor);
+        button.setBackground(background);
+        button.setTextColor(textColor);
     }
 
     private void addMetadataFields(LinearLayout root) {
@@ -565,6 +622,7 @@ public class MainActivity extends Activity {
 
     private void addGroupSkipButton(LinearLayout root, final String groupTitle, final ArrayList<ChecklistItemRef> groupItems) {
         Button skip = optionButton("이 묶음 전체 스킵 (" + groupItems.size() + ")");
+        styleButtonAttention(skip);
         skip.setTextSize(14);
         skip.setGravity(Gravity.CENTER);
         skip.setOnClickListener(new View.OnClickListener() {
@@ -744,6 +802,7 @@ public class MainActivity extends Activity {
 
     private void addSaveButton(LinearLayout root) {
         Button save = optionButton("저장");
+        styleButtonPrimary(save);
         save.setTextSize(18);
         save.setGravity(Gravity.CENTER);
         save.setOnClickListener(new View.OnClickListener() {
@@ -755,6 +814,7 @@ public class MainActivity extends Activity {
         root.addView(save, buttonParams());
 
         Button fresh = optionButton("새로 작성");
+        styleButtonSecondary(fresh);
         fresh.setTextSize(16);
         fresh.setGravity(Gravity.CENTER);
         fresh.setOnClickListener(new View.OnClickListener() {
@@ -891,6 +951,7 @@ public class MainActivity extends Activity {
         actionRow.setGravity(Gravity.CENTER_VERTICAL);
 
         Button exportPdf = optionButton("PDF 내보내기");
+        styleButtonInfo(exportPdf);
         exportPdf.setTextSize(14);
         exportPdf.setGravity(Gravity.CENTER);
         exportPdf.setOnClickListener(new View.OnClickListener() {
@@ -906,6 +967,7 @@ public class MainActivity extends Activity {
         ));
 
         Button delete = optionButton("선택 삭제");
+        styleButtonDanger(delete);
         delete.setTextSize(14);
         delete.setGravity(Gravity.CENTER);
         delete.setOnClickListener(new View.OnClickListener() {
@@ -952,6 +1014,7 @@ public class MainActivity extends Activity {
             ));
 
             Button open = optionButton("열기");
+            styleButtonInfo(open);
             open.setTextSize(13);
             open.setGravity(Gravity.CENTER);
             open.setOnClickListener(new View.OnClickListener() {
