@@ -1348,12 +1348,6 @@ public class MainActivity extends Activity {
             addHtmlGapGroups(groups, role, operation, step);
         }
 
-        groups.add(new Group("판정 및 시정조치",
-                "조건부·부적합 항목의 지적사항과 보완내용을 기록했는가",
-                "시정조치 담당자, 기한, 확인방법을 정했는가",
-                "확인불가 항목의 추가자료, 현장 재확인 필요사항을 정리했는가",
-                "사진, GPS, 문서, 도면, 계측값 등 증빙자료가 점검결과와 연결되는가"));
-        groups.add(new Group("기본 확인", commonItems()));
         return groups;
     }
 
@@ -1380,15 +1374,6 @@ public class MainActivity extends Activity {
                 groups.add(new Group(step + " - " + group.title, group.items));
             }
         }
-    }
-
-    private String[] commonItems() {
-        return new String[]{
-                "사업명, 위치, 면적, 점검자, 점검일이 기록되어 있는가",
-                "선택한 역할, 작업종, 점검 범위가 현재 점검 목적과 일치하는가",
-                "작업구역, 제외구역, 위험구역을 현장 또는 도면에서 확인했는가",
-                "점검 결과에 필요한 사진, GPS, 문서, 도면, 계측값 등 증빙 확보가 가능한가"
-        };
     }
 
     private void addPublicOfficerGroups(List<Group> groups, String operation, String step) {
