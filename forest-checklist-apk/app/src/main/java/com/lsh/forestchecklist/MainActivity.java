@@ -51,12 +51,12 @@ import java.util.Locale;
 import java.util.Map;
 
 public class MainActivity extends Activity {
-    private static final String APP_VERSION = "0.5.0";
+    private static final String APP_VERSION = "0.6.0";
     private static final String STEP_ALL = "전체 점검";
     private static final int SORT_CREATED = 0;
     private static final int SORT_NAME = 1;
     private static final int REQUEST_CREATE_PDF = 7101;
-    private static final String[] ROLES = {"공무원", "설계자", "감독관", "사업시행자", "감리자"};
+    private static final String[] ROLES = {"공무원", "설계자", "사업시행자", "감리자"};
     private static final String[] OPERATIONS = {
             "조림사업", "풀베기", "덩굴제거", "어린나무가꾸기", "가지치기", "솎아베기",
             "천연림보육", "천연림개량", "산불예방 숲가꾸기", "공익림기능증진"
@@ -1306,7 +1306,10 @@ public class MainActivity extends Activity {
 
     private String[] stepsForRole(String role) {
         if ("공무원".equals(role)) {
-            return new String[]{"계획 수립", "대상지·예산 검토", "이해관계자·민원", "준공·사후관리"};
+            return new String[]{
+                    "계획수립", "대상지예산검토", "이해관계자 민원", "설계도서검토",
+                    "현장경계검증", "수량단가검토", "안전환경검토", "준공검사"
+            };
         }
         if ("설계자".equals(role)) {
             return new String[]{"기초자료 반영", "사업유형별 설계", "작업방법·장비", "산물처리", "안전관리", "수량·도면"};
@@ -1318,6 +1321,22 @@ public class MainActivity extends Activity {
             return new String[]{"착수 전", "경계표시", "인력·장비", "작업 표준", "산물처리", "안전관리", "기록관리", "완료·준공"};
         }
         return new String[]{"계약·설계도서 검토", "공종별 품질 확인", "안전·공정 점검", "설계변경", "최종 검수"};
+    }
+
+    private String compactStep(String step) {
+        if (step == null) {
+            return "";
+        }
+        return step.replace(" ", "").replace("·", "");
+    }
+
+    private boolean isSupervisorStep(String step) {
+        String compact = compactStep(step);
+        return "설계도서검토".equals(compact)
+                || "현장경계검증".equals(compact)
+                || "수량단가검토".equals(compact)
+                || "안전환경검토".equals(compact)
+                || "준공검사".equals(compact);
     }
 
     private List<Group> buildChecklistGroups(String role, String operation, String step) {
@@ -1373,14 +1392,15 @@ public class MainActivity extends Activity {
     }
 
     private void addPublicOfficerGroups(List<Group> groups, String operation, String step) {
-        if ("계획 수립".equals(step)) {
+        String compact = compactStep(step);
+        if ("계획수립".equals(compact)) {
             groups.add(new Group("사업 목적 및 필요성",
                     "산림기능과 사업목표가 일치하는가",
                     "선택한 작업종이 대상지 생육단계와 현장 문제에 적합한가",
                     "사업 미실시에 따른 생장저하, 재해위험, 민원 가능성을 검토했는가",
                     "사업시기와 기상조건이 작업 목적에 맞는가"));
             groups.add(operationPlanGroup(operation));
-        } else if ("대상지·예산 검토".equals(step)) {
+        } else if ("대상지예산검토".equals(compact)) {
             groups.add(new Group("사업면적 및 위치",
                     "행정구역, 지번·산번, 필지 경계, 소유구분을 확인했는가",
                     "지적도, 임야도, GIS, 현장 실측 면적의 차이를 검토했는가",
@@ -1393,14 +1413,16 @@ public class MainActivity extends Activity {
                     "공종별 단가와 물량을 분리했는가",
                     "급경사지, 원거리, 임도 부재 등 추가비용 요인을 검토했는가",
                     "국비·지방비·자부담 등 재원 구조와 보조기준을 확인했는가"));
-        } else if ("이해관계자·민원".equals(step)) {
+        } else if ("이해관계자민원".equals(compact)) {
             groups.add(new Group("이해관계자 의견 수렴",
                     "산주 연락처, 소유권, 동의서, 요구사항을 확인했는가",
                     "이장, 주민대표, 생활권 인접 주민에게 작업시기와 안전대책을 안내했는가",
                     "지자체, 산림조합, 소방서, 한전·통신사, 보호구역 관리기관 협의 필요성을 검토했는가",
                     "회의록, 면담기록, 공문 회신, 사진, GIS 민원구역 표시를 남겼는가",
                     "민원 가능 구간과 미협의·반대 구역에 대한 대응계획이 있는가"));
-        } else {
+        } else if (isSupervisorStep(step)) {
+            addSupervisorGroups(groups, operation, step);
+        } else if ("준공사후관리".equals(compact)) {
             groups.add(new Group("준공·사후관리",
                     "사업 전·후 사진, GPS 폴리곤, 생장지표 조사 계획이 있는가",
                     "반복관리 필요 여부와 사후관리 시점을 정했는가",
@@ -1474,14 +1496,15 @@ public class MainActivity extends Activity {
     }
 
     private void addSupervisorGroups(List<Group> groups, String operation, String step) {
-        if ("설계도서 검토".equals(step)) {
+        String compact = compactStep(step);
+        if ("설계도서검토".equals(compact)) {
             groups.add(new Group("설계도서 구성 적정성",
                     "표지, 총괄, 설계설명서, 도면, 내역, 시방서가 모두 포함되어 있는가",
                     "작성 연도, 버전, 수정 이력이 명확한가",
                     "축척, 기호, 범례, 방향, 좌표체계가 통일되어 있는가",
                     "도면, 설명서, 내역서 간 누락·중복·불일치가 없는가"));
             groups.add(operationDesignGroup(operation));
-        } else if ("현장·경계 검증".equals(step)) {
+        } else if ("현장경계검증".equals(compact)) {
             groups.add(new Group("사업구역 및 현장 반영 검증",
                     "도면상의 사업구역 경계가 지적도, 임야도, GIS 자료와 일치하는가",
                     "제외구역이 명확히 표기되어 있는가",
@@ -1490,14 +1513,14 @@ public class MainActivity extends Activity {
                     "공종별 구역과 작업방법이 도면·시방서에 일관되게 표시되어 있는가"));
             groups.add(operationExecutionGroup(operation));
             addStandardPlotIfRelevant(groups, operation);
-        } else if ("수량·단가 검토".equals(step)) {
+        } else if ("수량단가검토".equals(compact)) {
             groups.add(new Group("내역서·수량·단가",
                     "도면의 면적·물량과 내역서의 산출수량이 일치하는가",
                     "도면상의 공종과 내역서 공종이 일치하는가",
                     "단가 적용이 현행 기준과 일치하는가",
                     "면적, 본수, 작업량 산출근거가 합리적이고 문서화되어 있는가",
                     "지형·난이도 보정과 인력·장비 공수가 과다·과소 산정되지 않았는가"));
-        } else if ("안전·환경 검토".equals(step)) {
+        } else if ("안전환경검토".equals(compact)) {
             groups.add(new Group("위험구역 및 안전·환경",
                     "급경사지, 암반지, 낙석우려지, 생활권, 전선, 등산로, 산불위험구역이 표시되어 있는가",
                     "안전시설, 표지판, 펜스, 통제선이 설계도서에 반영되어 있는가",
@@ -1505,7 +1528,7 @@ public class MainActivity extends Activity {
                     "산물 발생량, 처리방식, 집적지, 파쇄지, 반출경로가 현실적인가",
                     "산림기술기준, 시행지침, 산지관리법, 산림보호법 등 관련 법령을 준수하는가"));
             groups.add(operationMaterialGroup(operation));
-        } else {
+        } else if ("준공검사".equals(compact)) {
             groups.add(new Group("준공검사",
                     "설계도면과 실제 작업구역이 일치하는가",
                     "미시공, 누락, 과시공, 불필요한 제거가 없는가",
@@ -1648,11 +1671,15 @@ public class MainActivity extends Activity {
     }
 
     private void addHtmlGapGroups(List<Group> groups, String role, String operation, String step) {
+        String compact = compactStep(step);
         boolean designStep = step.contains("설계") || step.contains("기초자료") || step.contains("수량·도면")
-                || step.contains("수량·단가") || step.contains("계약·설계도서");
+                || step.contains("수량·단가") || step.contains("계약·설계도서")
+                || compact.contains("수량도면") || compact.contains("수량단가")
+                || compact.contains("계약설계도서");
         boolean executionStep = step.contains("작업") || step.contains("품질") || step.contains("준공")
                 || step.contains("최종") || step.contains("완료") || step.contains("기록관리")
-                || step.contains("안전·공정") || step.contains("현장·경계");
+                || step.contains("안전·공정") || step.contains("현장·경계")
+                || compact.contains("현장경계") || compact.contains("안전환경");
 
         if ("조림사업".equals(operation)) {
             if (designStep) {
